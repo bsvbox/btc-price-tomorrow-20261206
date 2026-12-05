@@ -14,6 +14,7 @@ sellers exhausted, the close steadies just above the reclaimed level.
 """
 
 import os
+import re
 
 ENTRY_TEXT = (
     "$43,500. After $3.9B in forced liquidations, selling is exhausted "
@@ -22,11 +23,19 @@ ENTRY_TEXT = (
 
 OUTPUT_PATH = "/output/entry.txt"
 
+# The entry must open with one exact price call, then its reasoning.
+PRICE_RE = re.compile(r"^\$\d{1,3}(,\d{3})*(\.\d+)?\. ")
+
+
+def _validate(text: str) -> None:
+    assert 1 <= len(text) <= 280, f"entry must be 1-280 chars, got {len(text)}"
+    assert text and not text.isspace()
+    assert PRICE_RE.match(text), "entry must open with one exact price call"
+
 
 def main() -> None:
     text = ENTRY_TEXT.strip()
-    assert 1 <= len(text) <= 280, f"entry must be 1-280 chars, got {len(text)}"
-    assert text and not text.isspace()
+    _validate(text)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(text)
